@@ -16,7 +16,7 @@ VER_ALPINE := 3.24.4
 VER_ANNOTSV := 3.5.10
 VER_BCFTOOLS := 1.25
 VER_CAPICE := 5.1.2+build.2
-VER_CUTESV := 2.1.4
+VER_CUTESV := 2.1.4+build.1
 VER_DEBIAN := 13.7
 VER_DEEPVARIANT := 1.10.0
 VER_DEEPVARIANT_DEEPTRIO := 1.10.0
@@ -24,12 +24,12 @@ VER_EXPANSIONHUNTER := 5.0.0+build.4
 VER_FASTP := 1.4.0
 VER_GADO := 1.0.3+build.4
 VER_GATK := 4.7.0.0
-VER_MANTA := 1.6.0+build.3
+VER_MANTA := 1.6.0+build.4
 VER_MINIMAP2 := 2.31+build.1
 VER_MOSDEPTH := 0.3.14
 VER_OPENJDK := 25+build.1
 VER_PICARD := 3.5.0
-VER_PYTHON := 3.15.2
+VER_PYTHON := 3.11.15
 VER_SAMTOOLS := 1.25
 VER_SEQTK := 1.5+build.1
 VER_SPECTRE := 0.2.1+9058094+build.1
@@ -108,8 +108,6 @@ all: \
         capice \
         cutesv \
         debian \
-        deepvariant \
-        deepvariant_deeptrio \
         expansionhunter \
         fastp \
         gado \
@@ -146,8 +144,8 @@ $(eval $(call build_image,bcftools,$(SIF_BCFTOOLS),$(DEF_DIR)/bcftools-$(VER_BCF
 $(eval $(call build_image,capice,$(SIF_CAPICE),$(DEF_DIR)/capice-$(VER_CAPICE).def,$(SIF_PYTHON)))
 $(eval $(call build_image,cutesv,$(SIF_CUTESV),$(DEF_DIR)/cutesv-$(VER_CUTESV).def,$(SIF_PYTHON)))
 $(eval $(call build_image,debian,$(SIF_DEBIAN),$(DEF_BUILD_DIR)/debian-$(VER_DEBIAN).def,))
-$(eval $(call build_image,deepvariant,$(SIF_DEEPVARIANT),$(DEF_DIR)/deepvariant-$(VER_DEEPVARIANT).def,))
-$(eval $(call build_image,deepvariant_deeptrio,$(SIF_DEEPVARIANT_DEEPTRIO),$(DEF_DIR)/deepvariant_deeptrio-$(VER_DEEPVARIANT_DEEPTRIO).def,))
+#$(eval $(call build_image,deepvariant,$(SIF_DEEPVARIANT),$(DEF_DIR)/deepvariant-$(VER_DEEPVARIANT).def,))
+#$(eval $(call build_image,deepvariant_deeptrio,$(SIF_DEEPVARIANT_DEEPTRIO),$(DEF_DIR)/deepvariant_deeptrio-$(VER_DEEPVARIANT_DEEPTRIO).def,))
 $(eval $(call build_image,expansionhunter,$(SIF_EXPANSIONHUNTER),$(DEF_DIR)/expansionhunter-$(VER_EXPANSIONHUNTER).def,$(SIF_ALPINE)))
 $(eval $(call build_image,fastp,$(SIF_FASTP),$(DEF_DIR)/fastp-$(VER_FASTP).def,$(SIF_ALPINE)))
 $(eval $(call build_image,gado,$(SIF_GADO),$(DEF_DIR)/gado-$(VER_GADO).def,$(SIF_OPENJDK)))
