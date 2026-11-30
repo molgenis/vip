@@ -24,7 +24,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
 <script>hljs.highlightAll();</script>
 <meta name="panzoom-theme" content="readthedocs">
-<meta name="panzoom-data" content='{"selectors": [".d2", ".mermaid"], "initial_zoom_level": 1.0}'> </head>
+<meta name="panzoom-data" content='{"selectors": [".mermaid", ".d2"], "initial_zoom_level": 1.0}'> </head>
 <body class="wy-body-for-nav" role="document">
 <div class="wy-grid-for-nav">
 <nav class="wy-nav-side stickynav" data-toggle="wy-nav-shift">
@@ -358,7 +358,8 @@ vid_IP_ --&gt;|"missing"| exit_u2_
 <h2 id="customization-and-filtering">Customization and filtering<a class="headerlink" href="#customization-and-filtering" title="Permanent link">¶</a></h2>
 <p>Please note that the classification tree only classifies variants, and filtering based on those classes is handled in
 the next step of the pipeline.
-The behaviour of the filtering is based on the classes specified in the configuration of the pipeline.</p>
+The behaviour of the filtering is based on the classes specified in the configuration of the pipeline.
+Please note that the classes used for filtering should be present in the used decision trees.</p>
 <h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">¶</a></h3>
 <p>Detailed documentation on how to modify or create your own decision tree can be
 found <a href="https://github.com/molgenis/vip-decision-tree">here</a>.</p>
