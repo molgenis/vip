@@ -1,2 +1,2 @@
 family_id	individual_id	sex	affected	vcf
-FAM0	SAMPLE0	male	false	${TEST_RESOURCES_DIR}/vkgl_lb_202507.bcf.gz
+FAM0	SAMPLE0	male	false	${TEST_RESOURCES_DIR}/vkgl_lb_202610.bcf.gz
