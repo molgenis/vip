@@ -108,6 +108,8 @@ all: \
         capice \
         cutesv \
         debian \
+        deepvariant \
+        deepvariant_deeptrio \
         expansionhunter \
         fastp \
         gado \
