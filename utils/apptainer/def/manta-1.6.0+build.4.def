@@ -1,0 +1,135 @@
+Bootstrap: localimage
+From: sif/build/debian-13.7.sif
+Stage: build
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt-get update
+
+    apt-get install -y --no-install-recommends \
+        ca-certificates \
+        wget \
+        gcc \
+        g++ \
+        make \
+        cmake \
+        bzip2 \
+        zlib1g-dev \
+        libbz2-dev \
+        libssl-dev \
+        libffi-dev \
+        libreadline-dev \
+        libsqlite3-dev \
+        libboost-date-time-dev \
+        libboost-filesystem-dev \
+        libboost-program-options-dev \
+        libboost-regex-dev \
+        libboost-serialization-dev \
+        libboost-system-dev \
+        libboost-timer-dev \
+        libboost-chrono-dev \
+        libboost-test-dev
+
+    mkdir -p /tmp/work
+    cd /tmp/work
+
+    # ---- Python 2.7.18 ----
+    python_version=2.7.18
+
+    wget https://www.python.org/ftp/python/${python_version}/Python-${python_version}.tgz
+    tar -xzf Python-${python_version}.tgz
+
+    cd Python-${python_version}
+    ./configure --prefix=/opt/python2
+    make -j4
+    make install
+    cd /tmp/work
+
+    ln -sf /opt/python2/bin/python2.7 /opt/python2/bin/python2
+    ln -sf /opt/python2/bin/python2.7 /opt/python2/bin/python
+
+    # Manta's configure/install need python2 on PATH
+    export PATH=/opt/python2/bin:$PATH
+    unset PYTHONPATH PYTHONHOME
+
+    # ---- Manta 1.6.0 ----
+    version=1.6.0
+
+    wget https://github.com/Illumina/manta/releases/download/v${version}/manta-${version}.release_src.tar.bz2
+    tar -xjf manta-${version}.release_src.tar.bz2
+
+    mkdir build
+    cd build
+
+    ../manta-${version}.release_src/configure \
+        --jobs=4 \
+        --prefix=/opt/manta 2>&1 | tee /tmp/work/configure.log
+
+    grep -i python /tmp/work/configure.log || true
+
+    make -j4
+    make install
+
+    # Fail here, in the build stage, if the generated module is missing
+    ls -l /opt/manta/lib/python
+    test -f /opt/manta/lib/python/configBuildTimeInfo.py
+    python2 -c "import sys; sys.path.insert(0,'/opt/manta/lib/python'); import configBuildTimeInfo"
+
+    # ---- Cleanup ----
+    cd /
+    rm -rf /tmp/work
+
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+
+Bootstrap: localimage
+From: sif/build/debian-13.7.sif
+Stage: final
+
+%files from build
+    /opt/manta /opt/manta
+    /opt/python2 /opt/python2
+
+%post
+    set -e
+    export DEBIAN_FRONTEND=noninteractive
+
+    apt-get update
+
+    apt-get install -y --no-install-recommends \
+        zlib1g \
+        libbz2-1.0 \
+        libboost-date-time1.83.0 \
+        libboost-filesystem1.83.0 \
+        libboost-program-options1.83.0 \
+        libboost-regex1.83.0 \
+        libboost-serialization1.83.0 \
+        libboost-system1.83.0 \
+        libboost-timer1.83.0 \
+        libboost-chrono1.83.0 \
+        libboost-test1.83.0
+
+    ln -sf /opt/python2/bin/python2.7 /opt/python2/bin/python2
+    ln -sf /opt/python2/bin/python2.7 /opt/python2/bin/python
+
+    apt-get clean
+    rm -rf /var/lib/apt/lists/*
+
+%environment
+    export PATH=/opt/manta/bin:/opt/python2/bin:$PATH
+
+%runscript
+    exec configManta.py "$@"
+
+%test
+    set -e
+
+    python2 --version
+    python --version
+    configManta.py --help >/dev/null
+
+%help
+    Manta 1.6.0 - Structural variant and indel calling.
