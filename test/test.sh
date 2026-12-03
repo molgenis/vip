@@ -23,10 +23,10 @@ fi
 
 usage() {
   echo -e "usage: ${SCRIPT_NAME} [-t <arg>] [-p <arg>] [-c]
-  -t, --test      <arg>  Tests to run (comma-separated). examples: 'vcf', 'cram,fastq', '*/*b38'
-  -p, --parallel  <arg>  Maximum number of tests to run simultaneously (default: all)
-  -c, --clean            Clean up previous runs before test execution
-  -h, --help             Print this message and exit"
+  -t, --test      <arg>  Tests to run (comma-separated). examples: 'vcf', 'cram,fastq', '*/*b38'.
+  -p, --parallel  <arg>  Maximum number of tests to run simultaneously (default: all).
+  -c, --clean            Clean up previous runs before test execution.
+  -h, --help             Print this message and exit."
 }
 
 declare -A jobs
