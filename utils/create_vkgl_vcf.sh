@@ -37,17 +37,26 @@ create_output() {
       next
     }
     $(col["classification"]) == classification {
-      # symbolic alleles (e.g. <DEL>) need an END, taken from the optional 'stop' column
-      info = "."
-      if ($(col["alt"]) ~ /^</) {
-        if (!("stop" in col) || $(col["stop"]) == "") {
-          print "symbolic allele " $(col["alt"]) " at " $(col["chromosome"]) ":" $(col["start"]) " has no stop (END)" > "/dev/stderr"
-          exit 1
-        }
-        info = "END=" $(col["stop"])
+      ref = $(col["ref"]); alt = $(col["alt"])
+
+      # missing alleles
+      if (ref == "" || alt == "" || ref == "." || alt == ".") {
+        missing++
+        next
       }
-      printf "%s\t%s\t.\t%s\t%s\t.\t.\t%s\tGT\t1/1\n",
-        $(col["chromosome"]), $(col["start"]), $(col["ref"]), $(col["alt"]), info
+
+      info = "."
+      if (alt ~ /^<(DEL|DUP|INS)>$/) {
+        info = "END=" stop
+      } else if (alt !~ /^[ACGTNacgtn]+$/ || ref !~ /^[ACGTNacgtn]+$/) {
+        # breakends (N]chr2:123]), <INV>, <CNV>, *, etc. are not supported
+        unsupported++
+        if (!(alt in unsupported_alt) && ++n_examples <= 5) {
+          unsupported_alt[alt]
+          unsupported_examples = unsupported_examples " " alt
+        }
+        next
+      }
     }
   ' "${input}" >> "${output}.tmp"
   regions=$(zcat "${reference}" | awk '/^>/{print substr($1,2)}' | paste -sd "," -)
@@ -68,6 +77,7 @@ create_output() {
         if ("MT" in contigs) return "MT"
         if ("M" in contigs) return "M"
         if ("chrM" in contigs) return "chrM"
+        
       }
       return ""
     }
@@ -149,6 +159,11 @@ validate() {
   fi
 
   #output
+  if [[ -z "${output}" ]]; then
+    echo -e "missing required -o, --output"
+    usage
+    exit 1
+  fi
   if [[ "${output}" != *.vcf ]]; then
     echo -e "-o, --output '${output}' is not a '.vcf' file"
     exit 1
