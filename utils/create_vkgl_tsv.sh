@@ -467,6 +467,7 @@ validate() {
   local -r assembly_report="${3}"
   local -r fasta="${4}"
   local -r output="${5}"
+  local -r err="${6}"
 
   if [[ -z "${input}" ]]; then
     echo -e "missing required -i, --input"
@@ -553,6 +554,11 @@ validate() {
     exit 1
   fi
 
+  if [[ -f "${err}" ]]; then
+    echo -e "error file '${err}' already exists"
+    exit 1
+  fi
+
   if ! command -v zcat &> /dev/null; then
     echo "command 'zcat' could not be found"
     exit 1
@@ -627,7 +633,7 @@ main() {
 
   local -r err="${output%.tsv}.err"
 
-  validate "${input}" "${gene2refseq}" "${assembly_report}" "${fasta}" "${output}"
+  validate "${input}" "${gene2refseq}" "${assembly_report}" "${fasta}" "${output}" "${err}"
 
   local mapping
   mapping="$(mktemp)"

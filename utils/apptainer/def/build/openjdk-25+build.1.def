@@ -1,0 +1,15 @@
+Bootstrap: localimage
+From: sif/build/alpine-3.24.4.sif
+
+%help
+    Oracle OpenJDK 25 (JRE headless) on Alpine Linux
+
+%post
+    apk --no-cache add openjdk25-jre-headless
+
+%runscript
+    exec java "$@"
+
+%test
+    set -euo pipefail
+    java --help > /dev/null 2>&1

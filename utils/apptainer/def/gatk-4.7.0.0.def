@@ -1,0 +1,27 @@
+Bootstrap: localimage
+From: sif/build/debian-13.7.sif
+
+%help
+    Genome Analysis Toolkit - Variant Discovery in High-Throughput Sequencing Data.
+
+%post
+    version=4.7.0.0
+
+    # install
+    apt-get update > /dev/null
+    apt-get install unzip curl libgomp1 openjdk-25-jre > /dev/null
+
+    mkdir -p /opt/gatk/lib
+    curl -Ls -o gatk.zip "https://github.com/broadinstitute/gatk/releases/download/${version}/gatk-${version}.zip"
+    echo "d093d2693b1626361a413ca59d6d4a0bf968717f280a8fd9ce060b25eb2ed1db  gatk.zip" | sha256sum -c
+    unzip -p gatk.zip "gatk-${version}/gatk-package-${version}-local.jar" > /opt/gatk/lib/gatk.jar
+
+    # cleanup
+    rm -rf /var/lib/apt/lists/*
+
+%runscript
+    exec java -jar /opt/gatk/lib/gatk.jar "$@"
+
+%test
+    set -euo pipefail
+    java -jar /opt/gatk/lib/gatk.jar --version > /dev/null

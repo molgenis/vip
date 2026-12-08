@@ -36,7 +36,7 @@ sv_("Is SV")
 str_("Is STR")
 str_status_("STR Status")
 is_mtdna_("is mtDNA")
-gnomAD_mt_AF_("GnomAD MT AF")
+gnomAD_MT_AF_("GnomAD MT AF")
 mtdna_transcript_("mtDNA transcript")
 mitotip_("MitoTIP")
 apogee_("APOGEE")
@@ -45,6 +45,7 @@ gnomAD_AF_("GnomAD AF")
 annotSV_("AnnotSV")
 spliceAI_("SpliceAI")
 utr5_("5' UTR")
+downstream_upstream_("Downstream/Upstream")
 capice_("CAPICE")
 exit_rm_("Remove")
 style exit_rm_ fill:#00ff00
@@ -90,19 +91,19 @@ str_status_ -->|"full_mutation"| exit_lp_
 is_mtdna_ -->|"true"| mtdna_transcript_
 is_mtdna_ -->|"false"| gnomAD_
 is_mtdna_ -->|"missing"| gnomAD_
-gnomAD_mt_AF_ -->|"default"| sv_
-gnomAD_mt_AF_ -->|"Allele Frequency < 0.00002"| exit_lp_
-gnomAD_mt_AF_ -->|"Allele Frequency >= 0.005"| exit_lb_
-gnomAD_mt_AF_ -->|"missing"| sv_
-mtdna_transcript_ -->|"default"| gnomAD_mt_AF_
+gnomAD_MT_AF_ -->|"default"| sv_
+gnomAD_MT_AF_ -->|"Allele Frequency < 0.00002"| exit_lp_
+gnomAD_MT_AF_ -->|"Allele Frequency >= 0.005"| exit_lb_
+gnomAD_MT_AF_ -->|"missing"| sv_
+mtdna_transcript_ -->|"default"| gnomAD_MT_AF_
 mtdna_transcript_ -->|"tRNA"| mitotip_
 mtdna_transcript_ -->|"protein_coding"| apogee_
 mitotip_ -->|"true"| exit_lp_
 mitotip_ -->|"false"| exit_lb_
-mitotip_ -->|"missing"| gnomAD_mt_AF_
+mitotip_ -->|"missing"| gnomAD_MT_AF_
 apogee_ -->|"true"| exit_lp_
 apogee_ -->|"false"| exit_lb_
-apogee_ -->|"missing"| gnomAD_mt_AF_
+apogee_ -->|"missing"| gnomAD_MT_AF_
 gnomAD_ -->|"true"| sv_
 gnomAD_ -->|"false"| gnomAD_AF_
 gnomAD_AF_ -->|"default"| sv_
@@ -119,7 +120,10 @@ spliceAI_ -->|"Delta score (acceptor/donor gain/loss) > 0.13"| exit_vus_
 spliceAI_ -->|"Delta score (acceptor/donor gain/loss) > 0.42"| exit_lp_
 spliceAI_ -->|"missing"| utr5_
 utr5_ -->|"true"| exit_vus_
-utr5_ -->|"false"| capice_
+utr5_ -->|"false"| downstream_upstream_
+downstream_upstream_ -->|"default"| capice_
+downstream_upstream_ -->|"missing"| capice_
+downstream_upstream_ -->|"Only upstream or downstream of a gene"| exit_rm_
 capice_ -->|"true"| exit_lp_
 capice_ -->|"false"| exit_lb_
 capice_ -->|"missing"| exit_vus_
@@ -139,6 +143,7 @@ The default decision tree to classify variant-consequences in the context of sam
 flowchart TD
 gt_("Genotype")
 gq_("Genotype quality")
+mt_hl_filtering_("mtDNA Heteroplasmy level < 10%")
 only_IP_("Only if AD IP")
 vig_("Inheritance match gene")
 vim_("Inheritance match")
@@ -161,9 +166,12 @@ gt_ -->|"MIXED"| gq_
 gt_ -->|"HET"| gq_
 gt_ -->|"HOM_VAR"| gq_
 gt_ -->|"UNAVAILABLE"| exit_u3_
-gq_ -->|"true"| only_IP_
+gq_ -->|"true"| mt_hl_filtering_
 gq_ -->|"false"| exit_u3_
-gq_ -->|"missing"| only_IP_
+gq_ -->|"missing"| mt_hl_filtering_
+mt_hl_filtering_ -->|"default"| only_IP_
+mt_hl_filtering_ -->|"chrM and AF < 0.1"| exit_u3_
+mt_hl_filtering_ -->|"missing"| only_IP_
 only_IP_ -->|"true"| vid_IP_
 only_IP_ -->|"false"| vig_
 only_IP_ -->|"missing"| vig_
@@ -194,6 +202,7 @@ vid_IP_ -->|"missing"| exit_u2_
 Please note that the classification tree only classifies variants, and filtering based on those classes is handled in
 the next step of the pipeline.
 The behaviour of the filtering is based on the classes specified in the configuration of the pipeline.
+Please note that the classes used for filtering should be present in the used decision trees.
 
 ### Configuration
 
