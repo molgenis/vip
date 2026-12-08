@@ -5,7 +5,7 @@ SCRIPT_NAME="$(basename "$0")"
 
 usage() {
   echo -e "usage: ${SCRIPT_NAME} [-i <input>] [-c <classification>] [-r <reference>] [-o <output>]
-  -i, --input          <arg> VKGL public consensus .tsv file with columns 'chromosome', 'start', 'ref', 'alt' and 'classification'
+  -i, --input          <arg> VKGL public consensus .tsv file with columns 'chromosome', 'start', 'ref', 'alt', 'classification' and 'stop'
   -c, --classification <arg> VKGL variant classification (LB, VUS or LP)
   -r, --reference      <arg> reference genome
   -o, --output         <arg> VKGL consensus .vcf file with variants of given classification
@@ -31,7 +31,7 @@ create_output() {
       for (i = 1; i <= NF; i++) {
         col[$i] = i
       }
-      n = split("chromosome start ref alt classification", req, " ")
+      n = split("chromosome start ref alt classification stop", req, " ")
       for (k = 1; k <= n; k++) {
         if (!(req[k] in col)) {
           print "missing column \"" req[k] "\" in input header" > "/dev/stderr"
@@ -53,8 +53,13 @@ create_output() {
 
       info = "."
       if (alt ~ /^<(DEL|DUP|INS)>$/) {
-        # no end column in the input, derive it from the length of REF
-        info = "END=" (pos + length(ref) - 1)
+        stop = $(col["stop"])
+        # end must be a number greater than start
+        if (stop !~ /^[0-9]+$/ || stop + 0 <= pos + 0) {
+          invalid_end++
+          next
+        }
+        info = "END=" stop
       } else if (alt !~ /^[ACGTNacgtn]+$/ || ref !~ /^[ACGTNacgtn]+$/) {
         # breakends (N]chr2:123]), <INV>, <CNV>, *, etc. are not supported
         unsupported++
@@ -73,6 +78,9 @@ create_output() {
       }
       if (missing > 0) {
         print "WARNING: " missing " variants skipped, missing REF or ALT" > "/dev/stderr"
+      }
+      if (invalid_end > 0) {
+        print "WARNING: " invalid_end " variants skipped, end is not greater than start" > "/dev/stderr"
       }
       if (unsupported > 0) {
         print "WARNING: " unsupported " variants skipped, unsupported alleles (e.g.:" unsupported_examples ")" > "/dev/stderr"
