@@ -29,7 +29,8 @@ create_output() {
 
   local tmp_dir
   tmp_dir="$(mktemp -d)"
-  trap 'rm -rf "${tmp_dir}"' EXIT
+  # shellcheck disable=SC2064 # expand now: tmp_dir is local and out of scope when the trap fires
+  trap "rm -rf '${tmp_dir}'" EXIT
 
   for classification in LB LP VUS; do
     local lower="${classification,,}"

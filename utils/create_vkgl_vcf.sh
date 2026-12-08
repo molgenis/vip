@@ -5,7 +5,7 @@ SCRIPT_NAME="$(basename "$0")"
 
 usage() {
   echo -e "usage: ${SCRIPT_NAME} [-i <input>] [-c <classification>] [-r <reference>] [-o <output>]
-  -i, --input          <arg> VKGL consensus .tsv file (public or private) with columns 'chromosome', 'start', 'ref', 'alt' and 'classification'
+  -i, --input          <arg> VKGL public consensus .tsv file with columns 'chromosome', 'start', 'ref', 'alt' and 'classification'
   -c, --classification <arg> VKGL variant classification (LB, VUS or LP)
   -r, --reference      <arg> reference genome
   -o, --output         <arg> VKGL consensus .vcf file with variants of given classification
@@ -23,6 +23,10 @@ create_output() {
     BEGIN {
       FS=OFS="\t"
     }
+    # strip carriage returns
+    {
+      sub(/\r$/, "")
+    }
     NR==1 {
       for (i = 1; i <= NF; i++) {
         col[$i] = i
@@ -31,12 +35,14 @@ create_output() {
       for (k = 1; k <= n; k++) {
         if (!(req[k] in col)) {
           print "missing column \"" req[k] "\" in input header" > "/dev/stderr"
+          failed = 1
           exit 1
         }
       }
       next
     }
     $(col["classification"]) == classification {
+      chrom = $(col["chromosome"]); pos = $(col["start"])
       ref = $(col["ref"]); alt = $(col["alt"])
 
       # missing alleles
@@ -47,7 +53,8 @@ create_output() {
 
       info = "."
       if (alt ~ /^<(DEL|DUP|INS)>$/) {
-        info = "END=" stop
+        # no end column in the input, derive it from the length of REF
+        info = "END=" (pos + length(ref) - 1)
       } else if (alt !~ /^[ACGTNacgtn]+$/ || ref !~ /^[ACGTNacgtn]+$/) {
         # breakends (N]chr2:123]), <INV>, <CNV>, *, etc. are not supported
         unsupported++
@@ -56,6 +63,19 @@ create_output() {
           unsupported_examples = unsupported_examples " " alt
         }
         next
+      }
+
+      print chrom, pos, ".", ref, alt, ".", ".", info, "GT", "1/1"
+    }
+    END {
+      if (failed) {
+        exit 1
+      }
+      if (missing > 0) {
+        print "WARNING: " missing " variants skipped, missing REF or ALT" > "/dev/stderr"
+      }
+      if (unsupported > 0) {
+        print "WARNING: " unsupported " variants skipped, unsupported alleles (e.g.:" unsupported_examples ")" > "/dev/stderr"
       }
     }
   ' "${input}" >> "${output}.tmp"
@@ -77,7 +97,10 @@ create_output() {
         if ("MT" in contigs) return "MT"
         if ("M" in contigs) return "M"
         if ("chrM" in contigs) return "chrM"
-        
+
+        print "ERROR: no mitochondrial contig (MT, M, chrM) found in reference for input contig \"" c "\"" > "/dev/stderr"
+        failed = 1
+        exit 1
       }
       return ""
     }
@@ -109,6 +132,10 @@ create_output() {
       }
     }
     END {
+      # exit inside a function still runs END, so skip the warnings on failure
+      if (failed) {
+        exit 1
+      }
       if (identical > 0) {
         print "WARNING: " identical " variants skipped, identical REF and ALT" > "/dev/stderr"
       }
