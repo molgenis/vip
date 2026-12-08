@@ -3,6 +3,7 @@
 
 # Ignores Intellij IDEA folder.
 .IDEA/
+.gitmodules
 /vip.iml
 
 # Apptainer images build folder.
@@ -24,6 +25,9 @@
 # test
 /test/output
 /test/**/resources/downloads
+/test/bats
+/test/test_helper/
+/test/bash_tests/output
 
 # nextflow
 nextflow

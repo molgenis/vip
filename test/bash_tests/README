@@ -1,0 +1,18 @@
+# Bash testing
+Find below the information needed to run the bash tests using BATS (https://bats-core.readthedocs.io/).
+
+## Install BATS
+From the root of the VIP repository:
+
+`git submodule add https://github.com/bats-core/bats-core.git test/bats`
+
+`git submodule add https://github.com/bats-core/bats-support.git test/test_helper/bats-support`
+
+`git submodule add https://github.com/bats-core/bats-assert.git test/test_helper/bats-assert`
+
+Important: you now have multiple repo's in your development environment, keep this in mind when committing and pulling.
+
+## Run tests
+e.g. (from the root of the VIP repository)
+
+`./test/bats/bin/bats ./test/bash_tests/test_cases/my_test.sh`

@@ -1,0 +1,3 @@
+chromosome	start	ref	alt	gene_id_entrez_gene	classification	stop
+chr12	140781617	C	A	22953	LP	140781617
+chr12	10434955	A	<DEL>	22953	LB	10502487

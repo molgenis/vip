@@ -12,7 +12,7 @@ args+=("--resume")
 
 runVip "${args}" "${TEST_RESOURCES_DIR}/vkgl_lp.tsv"
 
-read -r precision recall f1_total <<< "$(runVcfCompare "${TEST_RESOURCES_DIR}/vkgl_lp_202507.bcf" "${OUTPUT_DIR}/vip.vcf.gz")"
+read -r precision recall f1_total <<< "$(runVcfCompare "${TEST_RESOURCES_DIR}/vkgl_lp_202610.bcf" "${OUTPUT_DIR}/vip.vcf.gz")"
 
 # compare expected to actual output and store result
 test_threshold="0.98"
