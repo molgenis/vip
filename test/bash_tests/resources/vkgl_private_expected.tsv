@@ -1,0 +1,4 @@
+chromosome	start	ref	alt	gene_id_entrez_gene	amc	erasmus	lumc	nki	radboud_mumc	umcg	umcu	classification	stop
+chr12	88431619	G	A	22953	LB							LB	88431619
+chr12	27992780	C	T	22953	LP	LP				LP		LP	27992780
+chr12	10434955	A	<DEL>	22953		LB						LB	10502487
