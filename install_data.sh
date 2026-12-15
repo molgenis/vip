@@ -113,23 +113,12 @@ postprocess_nextflow() {
 
 # arguments:
 #   $1  file
-postprocess_annotsv_hg19() {
-  local -r file="${1}"
-  local -r file_basename="$(basename "${file}")"
-  local -r dir="$(dirname "${file}")/Annotations_Exomiser/${file_basename%%_*}"
-  mkdir -p "${dir}"
-  tar --extract --gzip --file "${file}" --directory "${dir}"
-  rm "${file}"
-}
-
-# arguments:
-#   $1  file
 postprocess_annotsv_phenotype() {
   local -r file="${1}"
   local -r file_basename="$(basename "${file}")"
   local -r dir="$(dirname "${file}")/Annotations_Exomiser/${file_basename%%_*}"
   mkdir -p "${dir}"
-  unzip -qq "${file}" -d "${dir}"
+  tar --extract --gzip --file "${file}" --directory "${dir}"
   rm "${file}"
 }
 
@@ -205,7 +194,7 @@ install_files() {
   data+=("6f1841d626e241835ff9f90acbfbc9fe" "images/vep-116.3.sif" "")
   data+=("3f97db2fe9b6261a85c468c9f654711d" "images/whatshap-2.8+build.1.sif" "")
   data+=("bbb7bee9b968bcd3777061f9fd1ccbea" "nextflow-26.10.5-dist" "postprocess_nextflow")
-  data+=("cfa476704db9a67c0f94d99eb67d0fd2" "resources/annotsv/v3.5.5/2406_phenotype.zip" "postprocess_annotsv_phenotype")
+  data+=("cdb5f6221e9c3b5dd17d1014166f129d" "resources/annotsv/v3.5.5/2406_phenotype.tar.gz" "postprocess_annotsv_phenotype")
   data+=("a67ff13ccf5a346aee3cc27f35ffcffe" "resources/annotsv/v3.5.5/Annotations_Human_3.5.tar.gz" "postprocess_annotsv_annotations")
   data+=("296aedb05baca02176fe3c8767852d2d" "resources/annotsv/v3.5.5/jar/exomiser-rest-prioritiser-14.1.0.jar" "")
   data+=("94bac97fe4dbc4ad1a74bde3afb55603" "resources/gado/v1.0.4_HPO_v2024-08-13/HPO_2024_08_13_prediction_matrix.cols.txt.gz" "")
