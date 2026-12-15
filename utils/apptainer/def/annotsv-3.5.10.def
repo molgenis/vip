@@ -13,7 +13,8 @@ From: sif/build/openjdk-25+build.1.sif
 %files from build
     /usr/local/bin/bcftools
 
-# When updating AnnotSV check if resources and exomizer jar should be updated (data/resources/annotsv/)
+# When updating AnnotSV check if resources and exomizer jar should be updated (data/resources/annotsv/),
+# additionaly repack zip files to .tar.gz (e.g. '2406_phenotype.zip')
 # check if new jars were added to: https://github.com/lgmgeo/AnnotSV/blob/d20fd35999902f41b9d60d32ea26d0e4599cde49/Makefile#L200
 
 %post
